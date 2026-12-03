@@ -49,11 +49,10 @@ RSpec.describe Import::JiraCreateRelationsJob, "for a link between two projects 
   end
 
   before do
-    create_project_role
-    [jira_project, other_jira_project].each do |project|
-      Import::JiraCreateProjectJob.perform_now(jira_import.id, project.id)
-      Import::JiraCreateProjectWorkPackagesJob.perform_now(jira_import.id, project.id)
-    end
+    set_up_project_for_work_packages
+    create_work_packages
+    Import::JiraCreateProjectJob.perform_now(jira_import.id, other_jira_project.id)
+    Import::JiraCreateProjectWorkPackagesJob.perform_now(jira_import.id, other_jira_project.id)
   end
 
   # Keeps the first job's relations uncommitted until the second job has finished or waits on them.
@@ -71,14 +70,6 @@ RSpec.describe Import::JiraCreateRelationsJob, "for a link between two projects 
     end
   ensure
     second_job&.join
-  end
-
-  def another_session_waits_on_this_one?
-    ActiveRecord::Base.with_connection do |connection|
-      connection.select_value(<<~SQL.squish)
-        select exists (select from pg_locks where not granted and pg_backend_pid() = any(pg_blocking_pids(pid)))
-      SQL
-    end
   end
 
   it "creates the relation once" do

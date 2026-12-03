@@ -50,4 +50,12 @@ RSpec.shared_context "with real database commits" do
       RequestStore.clear!
     end
   end
+
+  def another_session_waits_on_this_one?
+    ActiveRecord::Base.with_connection do |connection|
+      connection.select_value(<<~SQL.squish)
+        select exists (select from pg_locks where not granted and pg_backend_pid() = any(pg_blocking_pids(pid)))
+      SQL
+    end
+  end
 end
