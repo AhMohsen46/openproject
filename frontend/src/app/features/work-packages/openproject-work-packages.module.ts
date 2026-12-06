@@ -278,6 +278,7 @@ import {
 import {
   WorkPackageSubjectComponent,
 } from 'core-app/features/work-packages/components/wp-subject/wp-subject.component';
+import { WorkPackageSubjectSuggestionComponent } from 'core-app/features/work-packages/components/wp-subject-suggestion/wp-subject-suggestion.component';
 import {
   WorkPackageBreadcrumbComponent,
 } from 'core-app/features/work-packages/components/wp-breadcrumb/wp-breadcrumb.component';
@@ -454,6 +455,7 @@ import { PrimerButtonComponent } from 'core-app/shared/components/primer/button.
     OpTooltipDirective,
     DynamicIconDirective,
     PrimerButtonComponent,
+    WorkPackageSubjectSuggestionComponent,
   ],
   providers: [
     // Notification service
