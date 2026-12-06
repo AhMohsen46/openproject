@@ -30,14 +30,20 @@
 module Llm
   class TextTransformGateway < AI::TextTransforms::Gateway
     FEATURE = :description_assistant
+    MONOTONIC_CLOCK = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }
+
+    def initialize(clock: MONOTONIC_CLOCK)
+      super()
+      @clock = clock
+    end
 
     def readiness
       ready = resolution.ready?
       Readiness.new(ready, ready ? nil : resolution.status)
     end
 
-    def stream(system:, user:, timeout:, &)
-      text = complete(system:, user:, timeout:, &).content.to_s
+    def stream(system:, user:, timeout:, deadline: nil, &)
+      text = complete(system:, user:, timeout:, deadline:, &).content.to_s
       raise AI::TextTransforms::Errors::Upstream, "empty completion" if text.strip.empty?
 
       text
@@ -54,10 +60,19 @@ module Llm
       @resolution ||= Llm::Runtime.for(FEATURE)
     end
 
-    def complete(system:, user:, timeout:, &)
-      ask(chat(system:, timeout:).with_thinking(effort: :none), user, fallback: true, &)
+    def complete(system:, user:, timeout:, deadline:, &)
+      ask(chat(system:, timeout: attempt_timeout(timeout, deadline)).with_thinking(effort: :none), user, fallback: true, &)
     rescue ReasoningRejected
-      ask(chat(system:, timeout:), user, fallback: false, &)
+      ask(chat(system:, timeout: attempt_timeout(timeout, deadline)), user, fallback: false, &)
+    end
+
+    def attempt_timeout(timeout, deadline)
+      return timeout if deadline.nil?
+
+      remaining = deadline - @clock.call
+      raise AI::TextTransforms::Errors::TimedOut, "deadline exceeded" unless remaining.positive?
+
+      [timeout, remaining].min
     end
 
     def chat(system:, timeout:)
