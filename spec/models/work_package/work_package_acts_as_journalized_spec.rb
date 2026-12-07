@@ -964,7 +964,7 @@ RSpec.describe WorkPackage do
                          "type" => "The good cause",
                          "some_reference" => 42
                        },
-                       expect_new_journal: false
+                       expect_new_journal: true
     end
 
     context "on adding a different cause within aggregation time" do
@@ -1005,6 +1005,32 @@ RSpec.describe WorkPackage do
                        },
                        expected_cause: "ABC",
                        expect_new_journal: false
+    end
+
+    context "on attribute adding without a cause within aggregation time after a journal with a cause" do
+      shared_let(:journable) do
+        create(:work_package,
+               subject: "Initial subject",
+               journals: {
+                 10.minutes.ago => { user: },
+                 4.minutes.ago => { user:, cause: "ABC" }
+               })
+      end
+
+      include_examples "journaled values for",
+                       new_values_set: {
+                         "subject" => "Changed subject"
+                       },
+                       expected_values: {
+                         "subject" => ["Initial subject", "Changed subject"]
+                       },
+                       expect_new_journal: true
+
+      it "keeps the cause on the preceding journal" do
+        journable.save!
+
+        expect(journable.journals.reload[-2].cause).to eq("ABC")
+      end
     end
 
     context "on mixed journal cause, notes and attribute adding outside of aggregation time" do
@@ -1063,7 +1089,7 @@ RSpec.describe WorkPackage do
                          "type" => "The good cause",
                          "some_reference" => 42
                        },
-                       expect_new_journal: false
+                       expect_new_journal: true
     end
 
     context "on mixed journal cause, notes and attribute adding within aggregation time as a different user" do
