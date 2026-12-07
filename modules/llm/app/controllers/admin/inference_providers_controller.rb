@@ -89,16 +89,6 @@ module Admin
       end
     end
 
-    def delete_api_key_dialog
-      respond_with_dialog LlmConnections::InferenceProviders::DeleteApiKeyDialogComponent.new(@inference_provider)
-    end
-
-    def delete_api_key
-      @inference_provider.remove_api_key!
-
-      redirect_with(notice: t(".success"))
-    end
-
     private
 
     def require_feature
