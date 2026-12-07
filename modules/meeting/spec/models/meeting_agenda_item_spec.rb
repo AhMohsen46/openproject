@@ -376,14 +376,6 @@ RSpec.describe MeetingAgendaItem do
   describe "#agenda_editable?" do
     let(:user) { build_stubbed(:user) }
 
-    it "delegates to its meeting" do
-      allow(meeting).to receive(:agenda_editable?).with(user).and_return(true)
-
-      expect(meeting_agenda_item.agenda_editable?(user)).to be(true)
-    end
-
-    it "is nil for an agenda item built without a meeting" do
-      expect(described_class.new.agenda_editable?(user)).to be_nil
-    end
+    it { is_expected.to delegate_method(:agenda_editable?).to(:meeting).with_arguments(user).allow_nil }
   end
 end
