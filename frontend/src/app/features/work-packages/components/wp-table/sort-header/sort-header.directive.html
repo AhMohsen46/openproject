@@ -22,9 +22,9 @@
                 [description]="headerColumn().name === columnName() ? undefined : headerColumn().name"
                 [tooltipWhenTruncated]="headerColumn().name === columnName() ? '' : undefined">
                 <op-icon icon-classes="icon-context icon-relations relations-header--icon" />
-                <span class="wp-table--column-menu-name" [class.sort]="directionClass() !== ''" [class.asc]="directionClass() === 'asc'" [class.desc]="directionClass() === 'desc'">{{ columnName() }}</span>
-                @if (directionClass() !== '') {
-                  <svg octicon size="small" [icon]="directionClass() === 'asc' ? 'sort-asc' : 'sort-desc'" aria-hidden="true" class="wp-table--column-sort-indicator"></svg>
+                <span class="wp-table--column-menu-name">{{ columnName() }}</span>
+                @if (sortDirection() !== '') {
+                  <svg octicon size="small" [icon]="sortDirection() === 'asc' ? 'sort-asc' : 'sort-desc'" aria-hidden="true" class="wp-table--column-sort-indicator"></svg>
                 }
                 <svg octicon size="small" icon="triangle-down" aria-hidden="true" class="wp-table--column-menu-indicator"></svg>
               </button>
@@ -38,9 +38,9 @@
                 @if (showHierarchyGlyph()) {
                   <svg octicon size="small" icon="op-hierarchy" aria-hidden="true" class="wp-table--column-menu-glyph"></svg>
                 }
-                <span class="wp-table--column-menu-name" [class.sort]="directionClass() !== ''" [class.asc]="directionClass() === 'asc'" [class.desc]="directionClass() === 'desc'">{{ headerColumn().name }}</span>
-                @if (directionClass() !== '') {
-                  <svg octicon size="small" [icon]="directionClass() === 'asc' ? 'sort-asc' : 'sort-desc'" aria-hidden="true" class="wp-table--column-sort-indicator"></svg>
+                <span class="wp-table--column-menu-name">{{ headerColumn().name }}</span>
+                @if (sortDirection() !== '') {
+                  <svg octicon size="small" [icon]="sortDirection() === 'asc' ? 'sort-asc' : 'sort-desc'" aria-hidden="true" class="wp-table--column-sort-indicator"></svg>
                 }
                 <svg octicon size="small" icon="triangle-down" aria-hidden="true" class="wp-table--column-menu-indicator"></svg>
               </button>
@@ -56,10 +56,9 @@
             <svg octicon size="small" icon="op-hierarchy" aria-hidden="true" class="wp-table--column-menu-glyph"></svg>
           }
           <span class="wp-table--column-menu-name"
-            [attr.lang]="locale()"
-            [class.sort]="directionClass() !== ''" [class.asc]="directionClass() === 'asc'" [class.desc]="directionClass() === 'desc'">{{ headerColumn().name }}</span>
-          @if (directionClass() !== '') {
-            <svg octicon size="small" [icon]="directionClass() === 'asc' ? 'sort-asc' : 'sort-desc'" aria-hidden="true" class="wp-table--column-sort-indicator"></svg>
+            [attr.lang]="locale()">{{ headerColumn().name }}</span>
+          @if (sortDirection() !== '') {
+            <svg octicon size="small" [icon]="sortDirection() === 'asc' ? 'sort-asc' : 'sort-desc'" aria-hidden="true" class="wp-table--column-sort-indicator"></svg>
           }
         }
         @if (baselineIncompatible()) {

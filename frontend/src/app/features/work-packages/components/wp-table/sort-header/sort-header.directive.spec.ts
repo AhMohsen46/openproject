@@ -190,9 +190,8 @@ describe('SortHeaderDirective', () => {
       sortBy([status, href]);
       await mounted.whenStable();
 
-      expect(columnName(host)).toHaveClass('sort', shown);
-      expect(columnName(host)).not.toHaveClass(hidden);
       expect(host.querySelector('.wp-table--column-sort-indicator')).toHaveClass(`octicon-sort-${shown}`);
+      expect(host.querySelector('.wp-table--column-sort-indicator')).not.toHaveClass(`octicon-sort-${hidden}`);
     });
 
     it('shows no direction as a secondary criterion or once sorting is cleared', async () => {
@@ -200,15 +199,14 @@ describe('SortHeaderDirective', () => {
 
       sortBy([subject, QUERY_SORT_BY_ASC], [status, QUERY_SORT_BY_DESC]);
       await mounted.whenStable();
-      expect(columnName(host)).not.toHaveClass('sort');
+      expect(host.querySelector('.wp-table--column-sort-indicator')).toBeNull();
 
       sortBy([status, QUERY_SORT_BY_DESC]);
       await mounted.whenStable();
-      expect(columnName(host)).toHaveClass('sort', 'desc');
+      expect(host.querySelector('.wp-table--column-sort-indicator')).toHaveClass('octicon-sort-desc');
 
       sortBy();
       await mounted.whenStable();
-      expect(columnName(host)).not.toHaveClass('sort');
       expect(host.querySelector('.wp-table--column-sort-indicator')).toBeNull();
     });
 
@@ -224,8 +222,7 @@ describe('SortHeaderDirective', () => {
       service.initialize(query, query.results);
       await mounted.whenStable();
 
-      expect(columnName(host)).toHaveClass('sort', 'desc');
-      expect(columnName(host)).not.toHaveClass('asc');
+      expect(host.querySelector('.wp-table--column-sort-indicator')).toHaveClass('octicon-sort-desc');
     });
   });
 
@@ -368,7 +365,7 @@ describe('SortHeaderDirective relation columns', () => {
       { column: relationColumns.children, direction: { href: QUERY_SORT_BY_ASC } } as unknown as QuerySortByResource,
     ]);
 
-    await waitFor(() => expect(within(screen.getByRole('button', { name: 'Children' })).getByText('Children')).toHaveClass('sort', 'asc'));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Children' }).querySelector('.wp-table--column-sort-indicator')).toHaveClass('octicon-sort-asc'));
   });
 
   it('renders no header button without a column menu', async () => {
@@ -587,8 +584,8 @@ describe('SortHeaderDirective column menu', () => {
       { column: subject, direction: { href: QUERY_SORT_BY_DESC } } as QuerySortByResource,
     ]);
 
-    await waitFor(() => expect(within(button('subject')).getByText('subject')).toHaveClass('sort', 'desc'));
-    expect(within(button('status')).getByText('status')).not.toHaveClass('sort');
+    await waitFor(() => expect(button('subject').querySelector('.wp-table--column-sort-indicator')).toHaveClass('octicon-sort-desc'));
+    expect(button('status').querySelector('.wp-table--column-sort-indicator')).toBeNull();
   });
 
   it('shows the menu indicator while the header cell has keyboard focus', () => {

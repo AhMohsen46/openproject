@@ -122,7 +122,7 @@ export class SortHeaderDirective implements ColumnMenuHost {
 
   readonly displayMenu = computed(() => this.table()?.configuration.columnMenuEnabled ?? false);
 
-  readonly directionClass = computed(() => {
+  readonly sortDirection = computed(() => {
     this.sortState();
     return primarySortDirection(this.wpTableSortBy.current, this.headerColumn()) ?? '';
   });
