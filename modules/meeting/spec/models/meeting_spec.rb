@@ -206,7 +206,7 @@ RSpec.describe Meeting do
       let(:state) { :closed }
 
       it "is false even for a user who manages agendas" do
-        expect(agenda_meeting.agenda_editable?(agenda_manager)).to be(false)
+        expect(agenda_meeting).not_to be_agenda_editable(agenda_manager)
       end
 
       it "is false for a user who cannot manage agendas" do
